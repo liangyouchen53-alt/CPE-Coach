@@ -1,4 +1,7 @@
 * text=auto eol=lf
+# Windows PowerShell 5.1 needs UTF-8 BOM for Chinese script contents.
+# Script sources retain their BOM; checkout uses native Windows line endings.
+*.ps1 text eol=crlf
 # Preserve exact artifact bytes: manifests/reports refer to their SHA-256.
 training/data/quality-*/** -text whitespace=cr-at-eol
 training/reports/gemma3-quality-*/** -text whitespace=cr-at-eol

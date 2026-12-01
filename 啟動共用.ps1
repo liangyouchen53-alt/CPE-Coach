@@ -10,6 +10,8 @@
         Write-Host "使用 Python：$env:CPE_PYTHON"
         return $env:CPE_PYTHON
     }
+    # Prefer the environment installed alongside this checkout.
+    $candidates += Join-Path $PSScriptRoot '.venv/Scripts/python.exe'
     if ($env:CONDA_PREFIX) { $candidates += Join-Path $env:CONDA_PREFIX 'python.exe' }
     # Discover the named environment without depending on conda activate/profile hooks.
     $roots = @((Join-Path $HOME 'miniconda3'), (Join-Path $HOME 'anaconda3'), (Join-Path $HOME 'miniforge3'))

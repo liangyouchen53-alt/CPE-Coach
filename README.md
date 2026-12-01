@@ -2,6 +2,49 @@
 
 結合本地 Gemma 模型與 C++ 編譯測試的 CPE 學習網站，提供 49 題一星題目、自然提問與連續對話。
 
+## Windows 快速安裝與啟動
+
+網站與模型服務直接在 Windows 執行；C++ 編譯在 Docker Desktop 的 Linux 容器內執行，因此仍須 WSL 2。以下指令在 **64 位元 PowerShell** 執行，支援 Windows PowerShell 5.1 與 PowerShell 7。需要 Python 3.12 x64；不必修改原始碼中的絕對路徑。
+
+```powershell
+git clone https://github.com/liangyouchen53-alt/CPE-Coach.git
+cd CPE-Coach
+Set-ExecutionPolicy -Scope Process Bypass
+python --version
+.\setup-windows.ps1 -WithModel
+.\.venv\Scripts\python.exe manage.py createsuperuser
+```
+
+若 `python` 不是 3.12，可指定 `.\setup-windows.ps1 -WithModel -Python '你的 Python 3.12 路徑\python.exe'`。安裝腳本會建立專案內的 `.venv`、安裝套件、更新資料庫及匯入49題；啟動腳本優先使用此環境。`CPE_PYTHON` 可明確覆寫 Python 位置。
+
+Gemma 須先在 [官方模型頁](https://huggingface.co/google/gemma-3-4b-it) 同意授權，再下載：
+
+```powershell
+.\.venv\Scripts\hf.exe auth login
+.\.venv\Scripts\hf.exe download google/gemma-3-4b-it --local-dir ./models/gemma-3-4b-it
+.\start-docker.ps1 -Build
+```
+
+第一次執行 Docker Desktop 時先完成它的設定，使用 Linux containers。之後分別在兩個 PowerShell 視窗啟動（兩個視窗都切到專案目錄）：
+
+```powershell
+# 視窗一：模型（基礎 Gemma，無需微調權重）
+Set-ExecutionPolicy -Scope Process Bypass
+.\啟動模型.ps1 -BaseModel
+```
+
+```powershell
+# 視窗二：網站
+Set-ExecutionPolicy -Scope Process Bypass
+.\start-windows.ps1 -BaseModel
+```
+
+開啟 [本機網站](http://127.0.0.1:8000)。模型健康檢查：`Invoke-RestMethod http://127.0.0.1:11436/healthz`。各視窗按 Ctrl+C 可停止對應服務。`start-docker.ps1` 會找出 Docker Desktop 並等待引擎就緒；`-Build` 用於第一次建置或更新判題映像。
+
+只想先看網頁、不下載模型：執行 `.\setup-windows.ps1`、建立帳號，再執行 `.\start-windows.ps1 -Demo`。展示模式不會呼叫真實模型；執行 C++ 測試仍需 Docker。
+
+PowerShell 腳本保留 UTF-8 BOM，避免 Windows PowerShell 5.1 誤讀中文。模型、資料庫、憑證與本機環境不隨 Git 上傳，各自安裝及建立。既有 Conda 安裝方法如下，與 `.venv` 方法擇一即可。
+
 ## 硬體與環境需求
 
 以下以 Windows 本地執行為主；RAM 與磁碟數字為安裝建議，GPU 為本專案實測配置。
@@ -63,7 +106,7 @@ flowchart LR
 在 **Anaconda Prompt** 執行：
 
 ```powershell
-git clone https://github.com/yuu1026/CPE-Coach.git
+git clone https://github.com/liangyouchen53-alt/CPE-Coach.git
 cd CPE-Coach
 conda create -n cpe-ai python=3.12 pip -y
 conda activate cpe-ai
